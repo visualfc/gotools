@@ -1475,7 +1475,7 @@ func (w *PkgWalker) LookupObjects(conf *PkgConfig, cursor *FileCursor) error {
 		if !cursor.xtest {
 			usages = append(usages, findPackageDef(packageName, conf.Files)...)
 			if conf.XInfo != nil {
-				usages = append(usages, findPackageUses(packagePath, conf.XTestFiles, conf.XInfo)...)
+				usages = append(usages, findPackageUses(packageName, packagePath, conf.XTestFiles, conf.XInfo)...)
 				if w.findMode.ImportRange {
 					importRange = append(importRange, findPackageImportRange(packagePath, conf.XTestFiles)...)
 				} else if w.findMode.Import {
@@ -1487,7 +1487,7 @@ func (w *PkgWalker) LookupObjects(conf *PkgConfig, cursor *FileCursor) error {
 		}
 	} else if kind == ObjPkgName {
 		if conf.Info != nil {
-			usages = append(usages, findPackageUses(packagePath, conf.Files, conf.Info)...)
+			usages = append(usages, findPackageUses(packageName, packagePath, conf.Files, conf.Info)...)
 			if w.findMode.ImportRange {
 				importRange = append(importRange, findPackageImportRange(packagePath, conf.Files)...)
 			} else if w.findMode.Import {
@@ -1495,7 +1495,7 @@ func (w *PkgWalker) LookupObjects(conf *PkgConfig, cursor *FileCursor) error {
 			}
 		}
 		if conf.XInfo != nil {
-			usages = append(usages, findPackageUses(packagePath, conf.XTestFiles, conf.XInfo)...)
+			usages = append(usages, findPackageUses(packageName, packagePath, conf.XTestFiles, conf.XInfo)...)
 			if w.findMode.ImportRange {
 				importRange = append(importRange, findPackageImportRange(packagePath, conf.XTestFiles)...)
 			} else if w.findMode.Import {
@@ -1730,7 +1730,7 @@ func (w *PkgWalker) LookupObjects(conf *PkgConfig, cursor *FileCursor) error {
 		if vpkg != nil && vpkg != pkg {
 			if kind == ObjPackage || kind == ObjPkgName {
 				if conf.Info != nil {
-					usages = append(usages, findPackageUses(packagePath, conf.Files, conf.Info)...)
+					usages = append(usages, findPackageUses(packageName, packagePath, conf.Files, conf.Info)...)
 					if w.findMode.ImportRange {
 						importRange = append(importRange, findPackageImportRange(packagePath, conf.Files)...)
 					} else if w.findMode.Import {
@@ -1738,7 +1738,7 @@ func (w *PkgWalker) LookupObjects(conf *PkgConfig, cursor *FileCursor) error {
 					}
 				}
 				if conf.XInfo != nil {
-					usages = append(usages, findPackageUses(packagePath, conf.XTestFiles, conf.XInfo)...)
+					usages = append(usages, findPackageUses(packageName, packagePath, conf.XTestFiles, conf.XInfo)...)
 					if w.findMode.ImportRange {
 						importRange = append(importRange, findPackageImportRange(packagePath, conf.XTestFiles)...)
 					} else if w.findMode.Import {
@@ -1921,10 +1921,10 @@ func findPackageImportRange(pkgpath string, files map[string]*ast.File) (expr []
 	return
 }
 
-func findPackageUses(pkgpath string, files map[string]*ast.File, info *types.Info) (pos []int) {
+func findPackageUses(pkgname, pkgpath string, files map[string]*ast.File, info *types.Info) (pos []int) {
 	for id, obj := range info.Uses {
 		if p, ok := obj.(*types.PkgName); ok {
-			if im := p.Imported(); im != nil && im.Path() == pkgpath {
+			if im := p.Imported(); p.Name() == pkgname && im != nil && im.Path() == pkgpath {
 				pos = append(pos, int(id.Pos()))
 			}
 		}
